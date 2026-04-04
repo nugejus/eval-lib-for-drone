@@ -9,6 +9,7 @@ def create_orb_slam3(
     """Create an ORB-SLAM3 evaluator from a typed config object."""
 
     return OrbSlam3(
-        offset=config.offset, 
-        max_difference=config.max_difference
+        offset=config.offset,
+        max_difference=config.max_difference,
+        rotation_weight=config.rotation_weight,
     )

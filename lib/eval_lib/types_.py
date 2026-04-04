@@ -1,8 +1,6 @@
 from enum import StrEnum
 from dataclasses import dataclass
 
-import numpy as np
-
 class ModelType(StrEnum):
     """Identifiers for supported evaluator families."""
 
@@ -12,9 +10,9 @@ class ModelType(StrEnum):
 class EvaluationResult:
     """Container for metrics returned by an evaluation run."""
 
-    positional_rmse : np.float32 | None = None
-    positional_drift : np.float32 | None = None
-    orientational_rmse : np.float32 | None = None
-    orientational_drift : np.float32 | None = None
-    precision : np.float32 | None = None
-    recall : np.float32 | None = None
+    translation_rmse: float | None = None
+    rotation_rmse_rad: float | None = None
+    ape_translation_rmse: float | None = None
+    rpe_translation_rmse: float | None = None
+    pose_weighted_mean: float | None = None
+    pose_energy: float | None = None
