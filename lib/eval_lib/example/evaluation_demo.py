@@ -34,7 +34,12 @@ def main(pred_dir, gt_dir, rotation_weight):
     eval_result: EvaluationResult = evaluator.evaluate(pred, gt)
 
     evaluator.visualize(predicted=pred, ground_truth=gt)
-    print(eval_result)
+    logging.info(f"Transaltion RMSE = {eval_result.translation_rmse}")
+    logging.info(f"APE Translation RMSE = {eval_result.ape_translation_rmse}")
+    logging.info(f"RPE Transaltion RMSE = {eval_result.rpe_translation_rmse}")
+    logging.info(f"Pose Weighted Mean = {eval_result.pose_weighted_mean}")
+    logging.info(f"Pose Energy = {eval_result.pose_energy}")
+    
 
 
 if __name__ == "__main__":
