@@ -4,6 +4,13 @@ Library for evaluating model outputs against ground truth.
 
 At the moment, the library contains an ORB-SLAM3 evaluator for trajectory files with nanosecond timestamps, position, and quaternion orientation.
 
+The evaluator is split into small modules:
+- `association/` for timestamp matching
+- `metrics/` for translation, rotation, and weighted pose metrics
+- `backends/` for evo alignment and baseline APE/RPE metrics
+- `visualization/` for plotting
+- `orb_slam3/` for schema and evaluator orchestration
+
 ## Usage
 
 ### Quick Start
@@ -35,10 +42,11 @@ Example:
 ```bash
 uv run python -m eval_lib.example.evaluation_demo \
     --pred_dir ./example_data/prediction.txt \
-    --gt_dir ./example_data/ground_truth.txt
+    --gt_dir ./example_data/ground_truth.txt \
+    --rotation-weight 1.0
 ```
 
-3. For more detailed examples, see:
+4. For more detailed examples, see:
 - `lib/eval_lib/example/evaluation_demo.py`
 - `lib/eval_lib/example/generate_fake_prediction.py`
 
@@ -48,4 +56,13 @@ uv run python -m eval_lib.example.evaluation_demo \
 - The current implementation is focused on ORB-SLAM3 trajectory evaluation.
 - Trajectory files are expected to contain normalized quaternions in `qw qx qy qz` file order.
 - Timestamps are expected to be stored in nanoseconds.
+- Rotation handling is delegated to `scipy.spatial.transform.Rotation`.
+- Trajectory alignment plus APE/RPE baselines are delegated to `evo`.
+- The result schema now returns:
+  - `translation_rmse`
+  - `rotation_rmse_rad`
+  - `ape_translation_rmse`
+  - `rpe_translation_rmse`
+  - `pose_weighted_mean`
+  - `pose_energy`
 - The examples currently use `PYTHONPATH=lib` because the repository is used directly from source.

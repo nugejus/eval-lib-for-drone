@@ -2,6 +2,7 @@ from pathlib import Path
 
 import click
 import numpy as np
+from scipy.spatial.transform import Rotation
 
 from eval_lib.orb_slam3.orb_slam3_output_schema import OrbSlam3OutputSchema
 
@@ -30,24 +31,13 @@ def _sample_quaternion_noise(
     axes /= np.linalg.norm(axes, axis=1, keepdims=True)
 
     angles = rng.normal(loc=0.0, scale=angle_std_rad, size=active_count).astype(np.float64)
-    half_angles = angles / 2.0
-
-    quaternions[active, :3] = axes * np.sin(half_angles)[:, None]
-    quaternions[active, 3] = np.cos(half_angles)
+    quaternions[active] = Rotation.from_rotvec(axes * angles[:, None]).as_quat()
     return quaternions
 
 
 def _multiply_quaternions(lhs: np.ndarray, rhs: np.ndarray) -> np.ndarray:
-    """Multiply quaternions in ``[x, y, z, w]`` format row by row."""
-    result = np.empty_like(lhs, dtype=np.float64)
-
-    result[:, 0] = lhs[:, 3] * rhs[:, 0] + lhs[:, 0] * rhs[:, 3] + lhs[:, 1] * rhs[:, 2] - lhs[:, 2] * rhs[:, 1]
-    result[:, 1] = lhs[:, 3] * rhs[:, 1] + lhs[:, 1] * rhs[:, 3] + lhs[:, 2] * rhs[:, 0] - lhs[:, 0] * rhs[:, 2]
-    result[:, 2] = lhs[:, 3] * rhs[:, 2] + lhs[:, 2] * rhs[:, 3] + lhs[:, 0] * rhs[:, 1] - lhs[:, 1] * rhs[:, 0]
-    result[:, 3] = lhs[:, 3] * rhs[:, 3] - lhs[:, 0] * rhs[:, 0] - lhs[:, 1] * rhs[:, 1] - lhs[:, 2] * rhs[:, 2]
-
-    result /= np.linalg.norm(result, axis=1, keepdims=True)
-    return result
+    """Compose quaternion batches in ``[x, y, z, w]`` format row by row."""
+    return (Rotation.from_quat(lhs) * Rotation.from_quat(rhs)).as_quat()
 
 
 def _build_fake_prediction(
